@@ -1,0 +1,586 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - ModernShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="text-white mb-4" data-aos="fade-down">
+                <i class="fas fa-shopping-cart me-3"></i>Shopping Cart
+            </h1>
+        </div>
+    </div>
+
+    {% if cart_items %}
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card glass-effect">
+                <div class="card-header">
+                    <h5 class="text-white mb-0">
+                        <i class="fas fa-list me-2"></i>Cart Items ({{ cart_items|length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for item in cart_items %}
+                    <div class="cart-item" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-md-3">
+                                <div class="cart-item-image">
+                                    <img src="{{ item[4] }}" alt="{{ item[1] }}" class="img-fluid rounded">
+                                    <div class="image-overlay">
+                                        <a href="{{ url_for('product_detail', product_id=item[5]) }}" 
+                                           class="btn btn-light btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="cart-item-details">
+                                    <h5 class="text-white">{{ item[1] }}</h5>
+                                    <p class="text-white-50 mb-2">Premium quality product with excellent features</p>
+                                    <div class="item-meta">
+                                        <span class="badge bg-primary me-2">In Stock</span>
+                                        <small class="text-white-50">SKU: MS-{{ item[5] }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="cart-item-actions text-end">
+                                    <div class="price-section mb-3">
+                                        <div class="current-price text-success fw-bold fs-4">
+                                            ${{ "%.2f"|format(item[2]) }}
+                                        </div>
+                                        <div class="total-price text-white-50">
+                                            Total: ${{ "%.2f"|format(item[2] * item[3]) }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="quantity-section mb-3">
+                                        <label class="form-label text-white-50 small">Quantity:</label>
+                                        <div class="input-group quantity-input">
+                                            <button class="btn btn-outline-light btn-sm" 
+                                                    onclick="updateQuantity({{ item[0] }}, {{ item[3] - 1 }})">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="number" class="form-control form-control-sm text-center" 
+                                                   value="{{ item[3] }}" min="1" max="10" 
+                                                   onchange="updateQuantity({{ item[0] }}, this.value)">
+                                            <button class="btn btn-outline-light btn-sm" 
+                                                    onclick="updateQuantity({{ item[0] }}, {{ item[3] + 1 }})">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="action-buttons">
+                                        <button class="btn btn-outline-warning btn-sm me-2" 
+                                                onclick="saveForLater({{ item[0] }})">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                        <a href="{{ url_for('remove_from_cart', cart_id=item[0]) }}" 
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirmRemoval('{{ item[1] }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% if not loop.last %}
+                    <hr style="border-color: rgba(255, 255, 255, 0.1); margin: 0;">
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Continue Shopping -->
+            <div class="mt-4" data-aos="fade-up">
+                <a href="{{ url_for('products') }}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card glass-effect sticky-top" style="top: 120px;">
+                <div class="card-header">
+                    <h5 class="text-white mb-0">
+                        <i class="fas fa-receipt me-2"></i>Order Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="summary-row">
+                        <span class="text-white-50">Subtotal ({{ cart_items|length }} items):</span>
+                        <span class="text-white fw-bold">${{ "%.2f"|format(total) }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="text-white-50">Shipping:</span>
+                        <span class="text-success">
+                            {% if total > 50 %}
+                                FREE
+                            {% else %}
+                                $9.99
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span class="text-white-50">Tax:</span>
+                        <span class="text-white">${{ "%.2f"|format(total * 0.08) }}</span>
+                    </div>
+                    
+                    {% if total < 50 %}
+                    <div class="free-shipping-notice">
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: {{ (total/50)*100 }}%"></div>
+                        </div>
+                        <small class="text-white-50">
+                            Add ${{ "%.2f"|format(50 - total) }} more for FREE shipping!
+                        </small>
+                    </div>
+                    {% endif %}
+                    
+                    <hr style="border-color: rgba(255, 255, 255, 0.2);">
+                    
+                    <div class="summary-row total-row">
+                        <span class="text-white fs-5 fw-bold">Total:</span>
+                        <span class="text-success fs-4 fw-bold">
+                            ${{ "%.2f"|format(total + (9.99 if total <= 50 else 0) + (total * 0.08)) }}
+                        </span>
+                    </div>
+                    
+                    <!-- Promo Code -->
+                    <div class="promo-section mt-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control auth-input" 
+                                   placeholder="Promo code" id="promoCode">
+                            <button class="btn btn-outline-primary" onclick="applyPromoCode()">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkout Button -->
+                    <div class="d-grid mt-4">
+                        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg checkout-btn">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+                        </a>
+                    </div>
+                    
+                    <!-- Security Badges -->
+                    <div class="security-badges mt-4">
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <i class="fas fa-shield-alt text-success"></i>
+                                <div class="small text-white-50">Secure</div>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-lock text-primary"></i>
+                                <div class="small text-white-50">Encrypted</div>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-credit-card text-warning"></i>
+                                <div class="small text-white-50">Protected</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommended Products -->
+            <div class="card glass-effect mt-4" data-aos="fade-up">
+                <div class="card-header">
+                    <h6 class="text-white mb-0">
+                        <i class="fas fa-thumbs-up me-2"></i>You might also like
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="recommended-item">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4">
+                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300" 
+                                     class="img-fluid rounded" alt="Recommended">
+                            </div>
+                            <div class="col-8">
+                                <h6 class="text-white mb-1">Wireless Earbuds</h6>
+                                <div class="text-success fw-bold">$49.99</div>
+                                <button class="btn btn-outline-primary btn-sm mt-1">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="text-center" data-aos="fade-up">
+                <div class="empty-cart-illustration mb-4">
+                    <i class="fas fa-shopping-cart fa-6x text-white-50"></i>
+                    <div class="empty-cart-animation">
+                        <i class="fas fa-heart fa-2x text-danger floating-animation"></i>
+                    </div>
+                </div>
+                
+                <h2 class="text-white mb-3">Your cart is empty</h2>
+                <p class="text-white-50 mb-4 lead">
+                    Looks like you haven't added anything to your cart yet. 
+                    Start shopping to fill it up!
+                </p>
+                
+                <div class="empty-cart-actions">
+                    <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                    </a>
+                    <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-home me-2"></i>Go Home
+                    </a>
+                </div>
+                
+                <!-- Recently Viewed or Popular Items -->
+                <div class="mt-5">
+                    <h4 class="text-white mb-4">Popular Items</h4>
+                    <div class="row g-3">
+                        {% for i in range(3) %}
+                        <div class="col-md-4">
+                            <div class="card glass-effect h-100">
+                                <img src="https://images.unsplash.com/photo-150{{ 5 + i }}740420928-5e560c06d30e?w=300" 
+                                     class="card-img-top" style="height: 150px; object-fit: cover;" alt="Popular Item">
+                                <div class="card-body p-3">
+                                    <h6 class="card-title text-white">Popular Item {{ i + 1 }}</h6>
+                                    <div class="text-success fw-bold">${{ 29.99 + (i * 10) }}</div>
+                                    <button class="btn btn-primary btn-sm mt-2 w-100">
+                                        <i class="fas fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.cart-item {
+    padding: 2rem;
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    margin: 10px;
+}
+
+.cart-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(5px);
+}
+
+.cart-item-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+.cart-item-image img {
+    height: 120px;
+    width: 100%;
+    object-fit: cover;
+    transition: all 0.3s ease;
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.cart-item-image:hover .image-overlay {
+    opacity: 1;
+}
+
+.cart-item-image:hover img {
+    transform: scale(1.1);
+}
+
+.quantity-input {
+    max-width: 120px;
+}
+
+.quantity-input input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+}
+
+.quantity-input input:focus {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.total-row {
+    font-size: 1.2rem;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.checkout-btn {
+    background: linear-gradient(45deg, var(--success-color), #27ae60);
+    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.checkout-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(45deg, #27ae60, var(--success-color));
+}
+
+.free-shipping-notice {
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid rgba(46, 204, 113, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.security-badges i {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+.empty-cart-illustration {
+    position: relative;
+    display: inline-block;
+}
+
+.empty-cart-animation {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+.recommended-item {
+    padding: 10px 0;
+}
+
+.recommended-item:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+    .cart-item {
+        padding: 1rem;
+    }
+    
+    .cart-item-actions {
+        text-align: center !important;
+        margin-top: 1rem;
+    }
+    
+    .quantity-input {
+        max-width: 100px;
+        margin: 0 auto;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateQuantity(cartId, newQuantity) {
+    if (newQuantity < 1) {
+        confirmRemoval();
+        return;
+    }
+    
+    // In a real app, this would make an AJAX call to update the quantity
+    console.log(`Updating cart item ${cartId} to quantity ${newQuantity}`);
+    
+    // Show loading state
+    const quantityInput = event.target.closest('.quantity-input').querySelector('input');
+    quantityInput.disabled = true;
+    quantityInput.style.opacity = '0.5';
+    
+    // Simulate API call
+    setTimeout(() => {
+        quantityInput.disabled = false;
+        quantityInput.style.opacity = '1';
+        quantityInput.value = newQuantity;
+        
+        // Update totals (in a real app, this would come from the server)
+        updateCartTotals();
+        
+        // Show success feedback
+        showToast('Quantity updated successfully!', 'success');
+    }, 500);
+}
+
+function confirmRemoval(itemName = 'this item') {
+    return confirm(`Are you sure you want to remove ${itemName} from your cart?`);
+}
+
+function saveForLater(cartId) {
+    const button = event.target;
+    const originalContent = button.innerHTML;
+    
+    button.innerHTML = '<span class="loading-spinner"></span>';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = '<i class="fas fa-check"></i>';
+        button.classList.remove('btn-outline-warning');
+        button.classList.add('btn-success');
+        
+        showToast('Item saved for later!', 'info');
+        
+        setTimeout(() => {
+            button.innerHTML = originalContent;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-warning');
+            button.disabled = false;
+        }, 2000);
+    }, 1000);
+}
+
+function applyPromoCode() {
+    const promoCode = document.getElementById('promoCode').value.trim();
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    if (!promoCode) {
+        showToast('Please enter a promo code', 'warning');
+        return;
+    }
+    
+    button.innerHTML = '<span class="loading-spinner"></span>';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+        
+        // Simulate promo code validation
+        if (promoCode.toLowerCase() === 'save10') {
+            showToast('Promo code applied! 10% discount added.', 'success');
+            updateCartTotals(0.1); // 10% discount
+        } else {
+            showToast('Invalid promo code. Try "SAVE10" for demo.', 'error');
+        }
+    }, 1500);
+}
+
+function updateCartTotals(discount = 0) {
+    // In a real app, this would recalculate based on server data
+    const totalElements = document.querySelectorAll('.total-price');
+    totalElements.forEach(el => {
+        // Animation for updated totals
+        el.style.transition = 'all 0.3s ease';
+        el.style.transform = 'scale(1.1)';
+        el.style.color = 'var(--success-color)';
+        
+        setTimeout(() => {
+            el.style.transform = 'scale(1)';
+            el.style.color = '';
+        }, 300);
+    });
+}
+
+function showToast(message, type = 'info') {
+    // Create toast notification
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 100px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.remove();
+        }
+    }, 3000);
+}
+
+// Initialize cart animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth animations to cart items
+    const cartItems = document.querySelectorAll('.cart-item');
+    cartItems.forEach((item, index) => {
+        item.style.animationDelay = `${index * 0.1}s`;
+        item.classList.add('fade-in');
+    });
+    
+    // Real-time quantity validation
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const value = parseInt(this.value);
+            if (value < 1) {
+                this.value = 1;
+            } else if (value > 10) {
+                this.value = 10;
+                showToast('Maximum quantity is 10', 'warning');
+            }
+        });
+    });
+});
+
+// Sticky sidebar behavior
+window.addEventListener('scroll', function() {
+    const sidebar = document.querySelector('.sticky-top');
+    if (sidebar) {
+        const scrolled = window.pageYOffset;
+        if (scrolled > 200) {
+            sidebar.style.transform = 'translateY(0)';
+        }
+    }
+});
+</script>
+{% endblock %}

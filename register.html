@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ModernShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card glass-effect" data-aos="fade-up">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <i class="fas fa-user-plus fa-4x text-primary mb-3"></i>
+                        <h2 class="text-white">Join ModernShop</h2>
+                        <p class="text-white-50">Create your account to get started</p>
+                    </div>
+                    
+                    <form method="POST" id="registerForm">
+                        <div class="mb-4">
+                            <label for="username" class="form-label text-white">
+                                <i class="fas fa-user me-2"></i>Username
+                            </label>
+                            <input type="text" class="form-control auth-input" id="username" name="username" 
+                                   required autocomplete="username" minlength="3">
+                            <div class="form-text text-white-50">
+                                <small>At least 3 characters</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label text-white">
+                                <i class="fas fa-envelope me-2"></i>Email Address
+                            </label>
+                            <input type="email" class="form-control auth-input" id="email" name="email" 
+                                   required autocomplete="email">
+                            <div class="email-validation" style="display: none;">
+                                <small class="text-success">
+                                    <i class="fas fa-check me-1"></i>Valid email format
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label text-white">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control auth-input" id="password" name="password" 
+                                       required autocomplete="new-password" minlength="6">
+                                <button class="btn btn-outline-light" type="button" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye" id="passwordToggle"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Password Strength Indicator -->
+                            <div class="password-strength mt-2">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" id="strengthBar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-white-50" id="strengthText">Enter a password</small>
+                            </div>
+                            
+                            <!-- Password Requirements -->
+                            <div class="password-requirements mt-2">
+                                <small class="text-white-50">Password must contain:</small>
+                                <ul class="list-unstyled mt-1">
+                                    <li class="requirement" id="length">
+                                        <i class="fas fa-times text-danger me-2"></i>
+                                        <small>At least 6 characters</small>
+                                    </li>
+                                    <li class="requirement" id="lowercase">
+                                        <i class="fas fa-times text-danger me-2"></i>
+                                        <small>One lowercase letter</small>
+                                    </li>
+                                    <li class="requirement" id="uppercase">
+                                        <i class="fas fa-times text-danger me-2"></i>
+                                        <small>One uppercase letter</small>
+                                    </li>
+                                    <li class="requirement" id="number">
+                                        <i class="fas fa-times text-danger me-2"></i>
+                                        <small>One number</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label text-white">
+                                <i class="fas fa-lock me-2"></i>Confirm Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control auth-input" id="confirmPassword" 
+                                       required autocomplete="new-password">
+                                <button class="btn btn-outline-light" type="button" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye" id="confirmPasswordToggle"></i>
+                                </button>
+                            </div>
+                            <div class="password-match mt-2" style="display: none;">
+                                <small id="matchText"></small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label text-white-50" for="agreeTerms">
+                                    I agree to the <a href="#" class="text-primary">Terms of Service</a> 
+                                    and <a href="#" class="text-primary">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="newsletter">
+                                <label class="form-check-label text-white-50" for="newsletter">
+                                    Subscribe to our newsletter for deals and updates
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="registerBtn" disabled>
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.2);">
+                    
+                    <div class="text-center">
+                        <p class="text-white-50 mb-3">Already have an account?</p>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-light">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </a>
+                    </div>
+                    
+                    <!-- Social Registration Options -->
+                    <div class="social-login mt-4">
+                        <p class="text-center text-white-50 mb-3">Or register with</p>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button class="btn btn-outline-light w-100" onclick="socialRegister('google')">
+                                    <i class="fab fa-google me-2"></i>Google
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-light w-100" onclick="socialRegister('facebook')">
+                                    <i class="fab fa-facebook me-2"></i>Facebook
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 12px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.auth-input:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.auth-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.form-check-input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.password-requirements .requirement {
+    transition: all 0.3s ease;
+}
+
+.password-requirements .requirement.valid i {
+    color: var(--success-color) !important;
+}
+
+.password-requirements .requirement.valid i:before {
+    content: "\f00c";
+}
+
+.progress {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.progress-bar {
+    transition: all 0.3s ease;
+}
+
+.social-login .btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.email-validation.show {
+    display: block !important;
+}
+
+.password-match.show {
+    display: block !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId) {
+    const passwordInput = document.getElementById(fieldId);
+    const toggleIcon = document.getElementById(fieldId + 'Toggle');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}
+
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const requirements = {
+        length: password.length >= 6,
+        lowercase: /[a-z]/.test(password),
+        uppercase: /[A-Z]/.test(password),
+        number: /\d/.test(password)
+    };
+    
+    // Update requirement indicators
+    Object.keys(requirements).forEach(req => {
+        const element = document.getElementById(req);
+        const icon = element.querySelector('i');
+        
+        if (requirements[req]) {
+            element.classList.add('valid');
+            icon.classList.remove('fa-times', 'text-danger');
+            icon.classList.add('fa-check', 'text-success');
+            strength++;
+        } else {
+            element.classList.remove('valid');
+            icon.classList.remove('fa-check', 'text-success');
+            icon.classList.add('fa-times', 'text-danger');
+        }
+    });
+    
+    // Update strength bar
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    const percentage = (strength / 4) * 100;
+    
+    strengthBar.style.width = percentage + '%';
+    
+    if (strength === 0) {
+        strengthBar.className = 'progress-bar';
+        strengthText.textContent = 'Enter a password';
+    } else if (strength <= 2) {
+        strengthBar.className = 'progress-bar bg-danger';
+        strengthText.textContent = 'Weak password';
+    } else if (strength === 3) {
+        strengthBar.className = 'progress-bar bg-warning';
+        strengthText.textContent = 'Good password';
+    } else {
+        strengthBar.className = 'progress-bar bg-success';
+        strengthText.textContent = 'Strong password';
+    }
+    
+    return strength === 4;
+}
+
+function validateEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+function checkPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const matchDiv = document.querySelector('.password-match');
+    const matchText = document.getElementById('matchText');
+    
+    if (confirmPassword.length > 0) {
+        matchDiv.classList.add('show');
+        
+        if (password === confirmPassword) {
+            matchText.innerHTML = '<i class="fas fa-check text-success me-1"></i>Passwords match';
+            matchText.className = 'text-success';
+            return true;
+        } else {
+            matchText.innerHTML = '<i class="fas fa-times text-danger me-1"></i>Passwords do not match';
+            matchText.className = 'text-danger';
+            return false;
+        }
+    } else {
+        matchDiv.classList.remove('show');
+        return false;
+    }
+}
+
+function validateForm() {
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const agreeTerms = document.getElementById('agreeTerms').checked;
+    
+    const isValid = username.length >= 3 &&
+                   validateEmail(email) &&
+                   checkPasswordStrength(password) &&
+                   password === confirmPassword &&
+                   agreeTerms;
+    
+    document.getElementById('registerBtn').disabled = !isValid;
+    return isValid;
+}
+
+function socialRegister(provider) {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<span class="loading-spinner"></span> Connecting...';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+        
+        // Show demo message
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-info alert-dismissible fade show mt-3';
+        alert.innerHTML = `
+            <i class="fas fa-info-circle me-2"></i>
+            ${provider.charAt(0).toUpperCase() + provider.slice(1)} registration is not implemented in this demo.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        button.closest('.card-body').appendChild(alert);
+    }, 2000);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const emailInput = document.getElementById('email');
+    const usernameInput = document.getElementById('username');
+    const agreeTermsInput = document.getElementById('agreeTerms');
+    
+    passwordInput.addEventListener('input', function() {
+        checkPasswordStrength(this.value);
+        if (confirmPasswordInput.value) {
+            checkPasswordMatch();
+        }
+        validateForm();
+    });
+    
+    confirmPasswordInput.addEventListener('input', function() {
+        checkPasswordMatch();
+        validateForm();
+    });
+    
+    emailInput.addEventListener('input', function() {
+        const emailValidation = document.querySelector('.email-validation');
+        if (validateEmail(this.value)) {
+            emailValidation.classList.add('show');
+        } else {
+            emailValidation.classList.remove('show');
+        }
+        validateForm();
+    });
+    
+    usernameInput.addEventListener('input', validateForm);
+    agreeTermsInput.addEventListener('change', validateForm);
+});
+
+// Form submission animation
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('registerBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<span class="loading-spinner"></span> Creating Account...';
+    submitBtn.disabled = true;
+    
+    // Let the form submit normally, the animation will show during page load
+});
+
+// Add focus animations
+document.querySelectorAll('.auth-input').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.style.transform = 'scale(1.02)';
+    });
+    
+    input.addEventListener('blur', function() {
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Login - ModernShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card glass-effect" data-aos="fade-up">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
+                        <h2 class="text-white">Welcome Back</h2>
+                        <p class="text-white-50">Sign in to your account</p>
+                    </div>
+                    
+                    <form method="POST" id="loginForm">
+                        <div class="mb-4">
+                            <label for="username" class="form-label text-white">
+                                <i class="fas fa-user me-2"></i>Username
+                            </label>
+                            <input type="text" class="form-control auth-input" id="username" name="username" 
+                                   required autocomplete="username">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label text-white">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control auth-input" id="password" name="password" 
+                                       required autocomplete="current-password">
+                                <button class="btn btn-outline-light" type="button" onclick="togglePassword()">
+                                    <i class="fas fa-eye" id="passwordToggle"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="rememberMe">
+                                <label class="form-check-label text-white-50" for="rememberMe">
+                                    Remember me
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <a href="#" class="text-primary text-decoration-none">
+                                <i class="fas fa-key me-1"></i>Forgot Password?
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4" style="border-color: rgba(255, 255, 255, 0.2);">
+                    
+                    <div class="text-center">
+                        <p class="text-white-50 mb-3">Don't have an account?</p>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-light">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </a>
+                    </div>
+                    
+                    <!-- Social Login Options -->
+                    <div class="social-login mt-4">
+                        <p class="text-center text-white-50 mb-3">Or sign in with</p>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button class="btn btn-outline-light w-100" onclick="socialLogin('google')">
+                                    <i class="fab fa-google me-2"></i>Google
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-light w-100" onclick="socialLogin('facebook')">
+                                    <i class="fab fa-facebook me-2"></i>Facebook
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 12px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.auth-input:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.auth-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.form-check-input {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.social-login .btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.card {
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('passwordToggle');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}
+
+function socialLogin(provider) {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<span class="loading-spinner"></span> Connecting...';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+        
+        // Show demo message
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-info alert-dismissible fade show mt-3';
+        alert.innerHTML = `
+            <i class="fas fa-info-circle me-2"></i>
+            ${provider.charAt(0).toUpperCase() + provider.slice(1)} login is not implemented in this demo.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        button.closest('.card-body').appendChild(alert);
+    }, 2000);
+}
+
+// Form submission animation
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('loginBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<span class="loading-spinner"></span> Signing In...';
+    submitBtn.disabled = true;
+    
+    // Let the form submit normally, the animation will show during page load
+});
+
+// Add focus animations
+document.querySelectorAll('.auth-input').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+        this.style.transform = 'scale(1.02)';
+    });
+    
+    input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('focused');
+        this.style.transform = 'scale(1)';
+    });
+});
+
+// Floating label effect
+document.querySelectorAll('.auth-input').forEach(input => {
+    input.addEventListener('input', function() {
+        if (this.value) {
+            this.classList.add('has-value');
+        } else {
+            this.classList.remove('has-value');
+        }
+    });
+});
+</script>
+{% endblock %}
